@@ -1,0 +1,36 @@
+# Wavefront sandbox — Podman Quadlet unit.
+# Install at ~/.config/containers/systemd/wavefront-sandbox.container
+# on the host node, then: systemctl --user daemon-reload && systemctl --user start wavefront-sandbox
+# Copyright (c) Phext, Inc.
+
+[Unit]
+Description=Wavefront sandbox — guest container on the wavefront tailnet
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/wavefront-sandbox:latest
+ContainerName=wavefront-sandbox
+
+# The idea drop: host /wavefront, read-only, per-node. The container
+# can read what the house pushes and can never write the path.
+Volume=/wavefront:/wavefront:ro
+
+# The container's own state — nothing fleet-side is mounted, ever.
+Volume=wavefront-sandbox-state:/var/lib/wavefront
+Volume=wavefront-sandbox-ts:/var/lib/tailscale
+
+EnvironmentFile=%h/.config/wavefront-sandbox/tailscale.env
+
+AddDevice=/dev/net/tun
+AddCapability=NET_ADMIN
+SecurityOpt=no-new-privileges
+
+# Ports (18999 SQ, 19001 echolocation, 8443 reserved) live on the
+# tailnet interface only — nothing is published on the host.
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

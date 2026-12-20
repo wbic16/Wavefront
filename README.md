@@ -21,5 +21,9 @@ persona register + the archive index, and every client consumes it.
   ("share to Golden Thread" logs the encounter and shows the card), and
   the same canon + state format as the extension.
 - `ios/`, `linux/`, `mac/` — placeholders, built out upon request.
+- `sandbox/` — the guest surface: a Podman container that joins the
+  wavefront tailnet (never the fleet tailnet), reads the host's
+  `/wavefront` idea drops read-only, and answers echolocation probes.
+  The only house surface a guest can reach.
 
 Clients are built per Will's direction, in his order — not speculatively.

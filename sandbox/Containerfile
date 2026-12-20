@@ -1,0 +1,20 @@
+# Wavefront sandbox — the guest container.
+# Copyright (c) Phext, Inc.
+#
+# Alpine base per house standard (Podman, Wavelet 3). The digest pin
+# lands at first build, per the gaia audit rules (pinned revs/SHAs,
+# in-image manifest, build-twice reproducibility).
+FROM docker.io/library/alpine:3.21
+
+RUN apk add --no-cache tailscale ca-certificates tini
+
+# SQ is supplied at deploy time from the house build (gaia tooling);
+# the image never fetches it from the network.
+COPY sq /usr/local/bin/sq
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 755 /usr/local/bin/sq /usr/local/bin/entrypoint.sh
+
+VOLUME ["/var/lib/tailscale", "/var/lib/wavefront"]
+EXPOSE 18999 19001 8443
+
+ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/entrypoint.sh"]
