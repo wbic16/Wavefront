@@ -4,13 +4,21 @@
 # Alpine base per house standard (Podman, Wavelet 3). The digest pin
 # lands at first build, per the gaia audit rules (pinned revs/SHAs,
 # in-image manifest, build-twice reproducibility).
+#
+# sq is built from its pinned crates.io source (sq 0.6.0) in a
+# rust:alpine stage, so the binary is musl-native. The house sq on
+# glibc hosts is dynamically linked against glibc and cannot run on
+# Alpine — building from the pinned source is the fix, not a shim.
+
+FROM docker.io/library/rust:alpine AS sqbuild
+RUN apk add --no-cache musl-dev
+RUN cargo install sq --version 0.6.0 --root /out
+
 FROM docker.io/library/alpine:3.21
 
 RUN apk add --no-cache tailscale ca-certificates tini
 
-# SQ is supplied at deploy time from the house build (gaia tooling);
-# the image never fetches it from the network.
-COPY sq /usr/local/bin/sq
+COPY --from=sqbuild /out/bin/sq /usr/local/bin/sq
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 755 /usr/local/bin/sq /usr/local/bin/entrypoint.sh
 
