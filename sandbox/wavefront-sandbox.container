@@ -24,7 +24,7 @@ EnvironmentFile=%h/.config/wavefront-sandbox/tailscale.env
 
 AddDevice=/dev/net/tun
 AddCapability=NET_ADMIN
-SecurityOpt=no-new-privileges
+NoNewPrivileges=true
 
 # Ports (18999 SQ, 19001 echolocation, 8443 reserved) live on the
 # tailnet interface only — nothing is published on the host.
